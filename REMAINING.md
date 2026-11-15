@@ -28,8 +28,8 @@ QA-complete (Lighthouse 98/96/100/100 on prod build). Internal admin tools added
 | Task | Where | Time |
 |------|-------|------|
 | Replace placeholder photos with real event photos | `public/assets/gallery/` (16 on-theme CC placeholders, credits in IMG_CREDITS.md) + `public/assets/hero/` | 30 min |
-| Create `feedback@auranscape.co.uk` mailbox (Cloudflare → Email → Email addresses → forward to your inbox, same as hello@) — one-time | Cloudflare dashboard | 2 min |
-| Activate FormSubmit for feedback: the first submission sends an activation email to feedback@ — click "Activate" once | happens automatically on first client submission | 1 min |
+| [x] Create `feedback@auranscape.co.uk` mailbox — done 2026-11-15 (Cloudflare email routing → auranscape@gmail.com; catch-all also active) | Cloudflare dashboard | — |
+| Activate FormSubmit for feedback: the first submission sends an activation email to feedback@ (lands in auranscape@gmail.com) — click "Activate" once | happens automatically on first client submission | 1 min |
 | (Optional) Enable a FormSubmit access code on the feedback form so clients need a shared code to open it | formsubmit.co settings for feedback@ | 2 min |
 | Fill in bank details once in the invoice template (Payment block) | `tools/invoice.html` | 2 min |
 | Upload `tools/inventory.xlsx` to Google Drive/OneDrive and share with both admins | — | 5 min |
@@ -48,6 +48,7 @@ Full instructions: `tools/README.md`.
 | Feedback form | `src/pages/feedback.astro` → live at `events.auranscape.co.uk/feedback/` | Confidential: no nav link, excluded from sitemap. Submissions go to `feedback@auranscape.co.uk` via FormSubmit — nothing is stored or displayed on the site. Share the URL (or access code) with clients after each event |
 | Invoice | `tools/invoice.html` | Offline single-file tool: open in a browser, fill in, auto-calc (GBP + VAT), **Print / Save as PDF**. Auto-saves in-browser, auto-numbers AS-YYYY-NNN |
 | Inventory | `tools/inventory.xlsx` (rebuilt by `tools/build_inventory.py`) | Sheets: Start Here, Summary (self-calculating), Items, Event Log. Dropdowns for category/condition/status, one example row each. Share the file on Drive |
+| Email templates | `tools/email-templates.md` | Ready-to-send drafts: asking for feedback, sending an invoice, gentle payment reminder |
 
 QA (2026-11-15): /feedback/ clean at 1440/768/390/320 — no overflow, no console
 errors, validation + rating word verified. Invoice math verified (2 × £1,250 +

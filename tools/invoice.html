@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aura &amp; Scape — Invoice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Montserrat:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-primary: #FBF8F3;
+    --bg-secondary: #F7EFEF;
+    --text-main: #153552;
+    --text-muted: #6E655F;
+    --accent-gold: #D4AF37;
+    --accent-warm-gold: #B79055;
+    --accent-rose: #D9A2A7;
+    --border-light: #EAE3D2;
+    --border-rose: #E6D2D5;
+    --font-heading: 'Playfair Display', Georgia, serif;
+    --font-script: 'Great Vibes', 'Snell Roundhand', cursive;
+    --font-body: 'Montserrat', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body);
+    color: var(--text-main);
+    background: var(--bg-secondary);
+    font-size: 14px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ---------- Toolbar (screen only) ---------- */
+  .toolbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 24px;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border-light);
+  }
+  .toolbar .brand { font-family: var(--font-heading); font-size: 17px; letter-spacing: 0.5px; }
+  .toolbar .brand span { color: var(--accent-warm-gold); font-family: var(--font-script); font-size: 20px; margin-right: 6px; }
+  .toolbar .actions { display: flex; gap: 10px; }
+  .tbtn {
+    font-family: var(--font-body); font-size: 12px; font-weight: 500;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 10px 18px; border-radius: 4px; cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .tbtn-ghost { background: transparent; color: var(--text-main); border: 1px solid var(--border-rose); }
+  .tbtn-ghost:hover { border-color: var(--accent-gold); }
+  .tbtn-primary { background: var(--text-main); color: var(--bg-primary); border: 1px solid var(--text-main); }
+  .tbtn-primary:hover { background: var(--accent-gold); border-color: var(--accent-gold); color: var(--text-main); }
+
+  /* ---------- Sheet ---------- */
+  .sheet {
+    width: 210mm; min-height: 297mm;
+    margin: 28px auto 56px;
+    padding: 16mm 15mm;
+    background: var(--bg-primary);
+    box-shadow: 0 6px 30px rgba(21, 53, 82, 0.10), 0 1px 6px rgba(21, 53, 82, 0.05);
+    position: relative;
+  }
+  @media (max-width: 820px) {
+    .sheet { width: 100%; min-height: auto; margin: 0; padding: 24px 18px; box-shadow: none; }
+    .toolbar { flex-wrap: wrap; }
+    .inv-head { flex-direction: column; align-items: center; gap: 12px; }
+    .inv-title { text-align: center; }
+    .inv-fields { flex-wrap: wrap; justify-content: center; }
+    .inv-field { min-width: 104px; }
+    .bill-block { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- Header ---------- */
+  .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .logo { height: 78px; width: auto; }
+  .inv-title { text-align: right; }
+  .inv-title h1 { font-family: var(--font-heading); font-size: 30px; font-weight: 500; letter-spacing: 4px; color: var(--text-main); }
+  .inv-fields { margin-top: 8px; display: flex; justify-content: flex-end; gap: 18px; }
+  .inv-field { display: flex; flex-direction: column; gap: 2px; min-width: 118px; }
+  .inv-fl { font-size: 9px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-warm-gold); text-align: left; }
+  .inv-field input { text-align: left; font-size: 13px; font-weight: 500; }
+
+  .gold-rule { height: 12px; margin: 18px 0 20px;
+    background: url("data:image/svg+xml,%3Csvg width='120' height='12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 6 Q20 2, 40 6 Q60 10, 80 5 Q100 1, 118 6' fill='none' stroke='%23D4AF37' stroke-width='1.2' stroke-linecap='round' opacity='0.6'/%3E%3C/svg%3E") repeat-x center;
+    background-size: 120px 12px;
+  }
+
+  /* ---------- Two-column block ---------- */
+  .bill-block { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 26px; }
+  .label { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-warm-gold); margin-bottom: 6px; }
+  .stacked { display: flex; flex-direction: column; gap: 3px; }
+
+  /* ---------- Inputs (blended) ---------- */
+  .f {
+    font-family: var(--font-body); font-size: 13px; color: var(--text-main);
+    background: transparent; border: none; border-bottom: 1px dashed transparent;
+    padding: 2px 0; width: 100%; line-height: 1.5;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .f:hover { border-bottom-color: var(--border-rose); }
+  .f:focus { outline: none; border-bottom: 1px dashed var(--accent-gold); background: rgba(212, 175, 55, 0.05); }
+  .f-lg { font-size: 15px; font-weight: 500; }
+  .f-muted { color: var(--text-muted); font-size: 12px; }
+  .f-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Line items ---------- */
+  table.items { width: 100%; border-collapse: collapse; }
+  table.items th {
+    font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--accent-warm-gold); text-align: left;
+    padding: 8px 6px; border-bottom: 1px solid var(--accent-gold);
+  }
+  table.items th.r, table.items td.r { text-align: right; }
+  table.items td { padding: 7px 6px; vertical-align: top; border-bottom: 1px solid var(--border-light); }
+  table.items tr:last-child td { border-bottom: 1px solid var(--accent-gold); }
+  td.desc { width: 52%; }
+  td.qty { width: 12%; }
+  td.rate, td.amt { width: 18%; }
+  .amt { font-variant-numeric: tabular-nums; font-size: 13px; }
+  .row-del {
+    background: none; border: none; cursor: pointer;
+    color: var(--border-rose); font-size: 14px; line-height: 1;
+    padding: 4px; transition: color 0.2s ease;
+  }
+  .row-del:hover { color: #A3453F; }
+  .add-row { margin-top: 10px; }
+
+  /* ---------- Totals ---------- */
+  .totals { margin-top: 18px; display: flex; justify-content: flex-end; }
+  .totals table { border-collapse: collapse; font-size: 13px; min-width: 300px; }
+  .totals td { padding: 5px 10px; }
+  .totals td.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .totals .lbl { color: var(--text-muted); letter-spacing: 0.5px; }
+  .totals .vat-pct { width: 46px; text-align: center; font-size: 12px; border-bottom: 1px solid var(--border-rose); }
+  .totals tr.grand td {
+    border-top: 1px solid var(--accent-gold);
+    font-family: var(--font-heading); font-size: 17px; font-weight: 600; color: var(--text-main);
+    padding-top: 9px;
+  }
+
+  /* ---------- Payment / footer ---------- */
+  .pay-block { margin-top: 28px; padding: 14px 16px; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-rose); }
+  .pay-block .label { margin-bottom: 8px; }
+  .pay-block .f { font-size: 12px; color: var(--text-muted); }
+
+  .foot { margin-top: 34px; text-align: center; }
+  .motto { font-family: var(--font-script); font-size: 26px; color: var(--accent-warm-gold); }
+  .foot-info { margin-top: 8px; font-size: 11px; color: var(--text-muted); letter-spacing: 0.4px; }
+  .thank-you { margin-top: 14px; font-size: 12px; color: var(--text-muted); font-style: italic; font-family: var(--font-heading); }
+
+  /* ---------- Print ---------- */
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .toolbar, .no-print { display: none !important; }
+    .f::placeholder { color: transparent !important; }
+    tr.print-hide { display: none !important; }
+    .sheet { width: auto; min-height: auto; margin: 0; padding: 14mm 13mm; box-shadow: none; background: var(--bg-primary); }
+    .f { border-bottom: none !important; background: transparent !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="brand"><span>A&amp;S</span>Invoice Studio</div>
+  <div class="actions">
+    <button class="tbtn tbtn-ghost" id="btn-new" type="button">New Invoice</button>
+    <button class="tbtn tbtn-primary" id="btn-print" type="button">Print / Save as PDF</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="inv-head">
+    <!-- Aura & Scape logo (same file as the website: public/assets/logos/logo.svg) -->
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140" role="img" aria-label="Aura and Scape">
+      <path d="M30 105 L55 30 L80 105" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="40" y1="80" x2="70" y2="80" stroke="#D4AF37" stroke-width="2.5"/>
+      <path d="M105 35 C 90 25, 75 30, 75 45 C 75 60, 90 65, 105 70 C 120 75, 135 75, 135 90 C 135 105, 120 110, 105 110 C 95 110, 88 105, 85 98" fill="none" stroke="#1C3B32" stroke-width="3.5" stroke-linecap="round"/>
+      <text x="100" y="122" font-family="Georgia, serif" font-size="11" letter-spacing="3" fill="#1C3B32" text-anchor="middle">AURA</text>
+      <text x="100" y="133" font-family="Georgia, serif" font-size="8" letter-spacing="4" fill="#1C3B32" text-anchor="middle">AND</text>
+      <text x="100" y="143" font-family="Georgia, serif" font-size="11" letter-spacing="3" fill="#1C3B32" text-anchor="middle">SCAPE</text>
+      <circle cx="95" cy="18" r="4" fill="#D9A2A8"/><circle cx="103" cy="13" r="3.5" fill="#E8C4C8"/><circle cx="88" cy="14" r="3" fill="#D9A2A8"/><circle cx="99" cy="22" r="2.5" fill="#E8C4C8"/>
+      <ellipse cx="95" cy="18" rx="5" ry="2.5" fill="none" stroke="#D9A2A8" stroke-width="0.6" transform="rotate(-20 95 18)"/>
+      <ellipse cx="103" cy="13" rx="4.5" ry="2" fill="none" stroke="#E8C4C8" stroke-width="0.6" transform="rotate(15 103 13)"/>
+      <path d="M92 24 Q90 30, 86 34" fill="none" stroke="#5A8C6A" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M98 24 Q100 30, 104 33" fill="none" stroke="#5A8C6A" stroke-width="1.2" stroke-linecap="round"/>
+      <ellipse cx="86" cy="34" rx="2.5" ry="4" fill="#5A8C6A" transform="rotate(-25 86 34)"/>
+      <ellipse cx="104" cy="33" rx="2.5" ry="4" fill="#7BA888" transform="rotate(20 104 33)"/>
+      <circle cx="84" cy="20" r="1.8" fill="#E8C4C8"/><circle cx="108" cy="18" r="1.8" fill="#D9A2A8"/>
+    </svg>
+
+    <div class="inv-title">
+      <h1>INVOICE</h1>
+      <div class="inv-fields">
+        <div class="inv-field"><span class="inv-fl">Invoice №</span><input class="f" id="inv-no" /></div>
+        <div class="inv-field"><span class="inv-fl">Date</span><input class="f" id="inv-date" type="date" /></div>
+        <div class="inv-field"><span class="inv-fl">Due</span><input class="f" id="inv-due" type="date" /></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gold-rule"></div>
+
+  <div class="bill-block">
+    <div>
+      <div class="label">Billed To</div>
+      <div class="stacked">
+        <input class="f f-lg" id="c-name" placeholder="Client / couple name" />
+        <input class="f" id="c-address" placeholder="Address" />
+        <input class="f" id="c-city" placeholder="Town, postcode" />
+        <input class="f" id="c-email" placeholder="Email" />
+      </div>
+    </div>
+    <div>
+      <div class="label">Aura &amp; Scape</div>
+      <div class="stacked">
+        <div class="f-muted">Events • Decor • Experiences</div>
+        <div class="f-muted">Edinburgh, Scotland</div>
+        <div class="f-muted">hello@auranscape.co.uk &nbsp;•&nbsp; +44 7343 131990</div>
+        <div class="f-muted">@auranscape</div>
+      </div>
+    </div>
+  </div>
+
+  <table class="items">
+    <thead>
+      <tr>
+        <th class="desc">Description</th>
+        <th class="qty r">Qty</th>
+        <th class="rate r">Unit price</th>
+        <th class="amt r">Amount</th>
+        <th class="no-print" style="width:28px"></th>
+      </tr>
+    </thead>
+    <tbody id="items-body"></tbody>
+  </table>
+  <button class="tbtn tbtn-ghost add-row no-print" id="btn-add" type="button" style="padding:7px 14px; font-size:11px;">+ Add line</button>
+
+  <div class="totals">
+    <table>
+      <tr>
+        <td class="lbl">Subtotal</td>
+        <td class="r" id="t-subtotal">£0.00</td>
+      </tr>
+      <tr>
+        <td class="lbl">VAT
+          <input class="f vat-pct" id="vat-pct" type="number" min="0" max="100" step="0.5" value="20" /> %
+        </td>
+        <td class="r" id="t-vat">£0.00</td>
+      </tr>
+      <tr class="grand">
+        <td>Total due</td>
+        <td class="r" id="t-total">£0.00</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="pay-block">
+    <div class="label">Payment</div>
+    <div class="stacked">
+      <input class="f" id="p-method" value="Bank transfer" />
+      <input class="f" id="p-bank" placeholder="Bank name, sort code &amp; account number" />
+      <input class="f" id="p-ref" placeholder="Please quote the invoice number as your reference" />
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="motto">Where Memories Become Magic</div>
+    <div class="foot-info">Aura &amp; Scape &nbsp;•&nbsp; hello@auranscape.co.uk &nbsp;•&nbsp; +44 7343 131990 &nbsp;•&nbsp; Edinburgh, Scotland</div>
+    <div class="thank-you" id="t-note">Thank you for celebrating with us. Please settle payment by the due date above.</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'aurascape-invoice-state-v1';
+  var GBP = 0;
+  var rows = [];
+
+  function g(id) { return document.getElementById(id); }
+  function numval(v) { return parseFloat(String(v).replace(/,/g, '')) || 0; }
+  function money(n) { return '£' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function todayISO() { return new Date().toISOString().slice(0, 10); }
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso + 'T00:00:00');
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  /* ---------- Line items ---------- */
+  function addRow(desc, qty, rate) {
+    var tbody = g('items-body');
+    var tr = document.createElement('tr');
+    var idx = rows.length;
+    tr.innerHTML =
+      '<td class="desc"><input class="f" data-f="desc" placeholder="e.g. Full florals & drapery — ceremony and reception" /></td>' +
+      '<td class="qty r"><input class="f f-num" data-f="qty" type="text" inputmode="decimal" style="max-width:64px" /></td>' +
+      '<td class="rate r"><input class="f f-num" data-f="rate" type="text" inputmode="decimal" style="max-width:96px" placeholder="0.00" /></td>' +
+      '<td class="amt r"><span class="amt" data-amt>£0.00</span></td>' +
+      '<td class="no-print"><button class="row-del" type="button" title="Remove line" aria-label="Remove line">×</button></td>';
+    tr.querySelector('[data-f="desc"]').value = desc || '';
+    tr.querySelector('[data-f="qty"]').value = qty || '';
+    tr.querySelector('[data-f="rate"]').value = rate || '';
+    tr.querySelector('.row-del').addEventListener('click', function () {
+      if (rows.length > 1) { tbody.removeChild(tr); recalc(); save(); }
+    });
+    tbody.appendChild(tr);
+    rows.push(tr);
+    recalc();
+  }
+
+  function recalc() {
+    var sub = 0;
+    rows.forEach(function (tr) {
+      var qty = numval(tr.querySelector('[data-f="qty"]').value);
+      var rate = numval(tr.querySelector('[data-f="rate"]').value);
+      var amt = qty * rate;
+      sub += amt;
+      tr.querySelector('[data-amt]').textContent = money(amt);
+    });
+    var pct = parseFloat(g('vat-pct').value) || 0;
+    var vat = sub * pct / 100;
+    g('t-subtotal').textContent = money(sub);
+    g('t-vat').textContent = money(vat);
+    g('t-total').textContent = money(sub + vat);
+  }
+
+  /* ---------- Persistence ---------- */
+  function save() {
+    var state = {
+      'inv-no': g('inv-no').value,
+      'inv-date': g('inv-date').value,
+      'inv-due': g('inv-due').value,
+      'c-name': g('c-name').value,
+      'c-address': g('c-address').value,
+      'c-city': g('c-city').value,
+      'c-email': g('c-email').value,
+      'vat-pct': g('vat-pct').value,
+      'p-method': g('p-method').value,
+      'p-bank': g('p-bank').value,
+      'p-ref': g('p-ref').value,
+      't-note': g('t-note').value,
+      lines: rows.map(function (tr) {
+        return [
+          tr.querySelector('[data-f="desc"]').value,
+          tr.querySelector('[data-f="qty"]').value,
+          tr.querySelector('[data-f="rate"]').value
+        ];
+      })
+    };
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* file:// quirks */ }
+  }
+
+  function load() {
+    var raw;
+    try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+    if (raw) {
+      try {
+        var s = JSON.parse(raw);
+        ['inv-no','inv-date','inv-due','c-name','c-address','c-city','c-email','vat-pct','p-method','p-bank','p-ref','t-note']
+          .forEach(function (k) { if (s[k] !== undefined) g(k).value = s[k]; });
+        (s.lines && s.lines.length ? s.lines : [null]).forEach(function (l) { addRow(l && l[0], l && l[1], l && l[2]); });
+        save();
+        return;
+      } catch (e) { /* fall through to fresh */ }
+    }
+    fresh(false);
+  }
+
+  function fresh(clearClient) {
+    while (rows.length < 3) addRow();    var prevNo = g('inv-no').value;
+    var next = 1;
+    var m = /(\d+)$/.exec(prevNo || '');
+    if (m) next = parseInt(m[1], 10) + 1;
+    var y = new Date().getFullYear();
+    g('inv-no').value = 'AS-' + y + '-' + String(next).padStart(3, '0');
+    var d = new Date();
+    g('inv-date').value = todayISO();
+    var due = new Date(d); due.setDate(due.getDate() + 14);
+    g('inv-due').value = due.toISOString().slice(0, 10);
+    rows.forEach(function (tr) {
+      tr.querySelector('[data-f="desc"]').value = '';
+      tr.querySelector('[data-f="qty"]').value = '';
+      tr.querySelector('[data-f="rate"]').value = '';
+    });
+    if (clearClient) {
+      g('c-name').value = ''; g('c-address').value = '';
+      g('c-city').value = ''; g('c-email').value = '';
+    }
+    recalc(); save();
+  }
+
+  /* ---------- Wire up ---------- */
+  var printSaved = [];
+  document.addEventListener('beforeprint', function () {
+    printSaved = [];
+    rows.forEach(function (tr) {
+      tr.classList.toggle('print-hide', !tr.querySelector('[data-f="desc"]').value.trim());
+      ['qty', 'rate'].forEach(function (f) {
+        var el = tr.querySelector('[data-f="' + f + '"]');
+        var v = el.value;
+        if (v !== '' && numval(v)) {
+          printSaved.push([el, v]);
+          var n = numval(v);
+          el.value = f === 'rate' ? n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(n);
+        }
+      });
+    });
+  });
+  document.addEventListener('afterprint', function () {
+    printSaved.forEach(function (p) { p[0].value = p[1]; });
+    printSaved = [];
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target.classList.contains('f')) { recalc(); save(); }
+  });
+  g('btn-print').addEventListener('click', function () { window.print(); });
+  g('btn-new').addEventListener('click', function () {
+    if (g('c-name').value || rows.some(function (tr) { return tr.querySelector('[data-f="desc"]').value; })) {
+      if (!confirm('Start a new invoice? The current one will be replaced (you can print it first to keep a PDF).')) return;
+    }
+    fresh(false);
+  });
+  g('btn-add').addEventListener('click', function () { addRow(); save(); });
+
+  load();
+})();
+</script>
+
+</body>
+</html>

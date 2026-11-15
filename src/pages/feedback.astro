@@ -1,0 +1,393 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+---
+
+<MainLayout
+  title="Share Your Experience - Aura & Scape | Confidential Feedback"
+  description="Confidential feedback for Aura & Scape clients — tell Antima & Shilpa how your celebration felt. Your words stay private."
+  image="/assets/hero/og-contact.jpg"
+>
+  <!-- Page Hero -->
+  <section class="page-hero">
+    <div class="container text-center">
+      <p class="hero-script">We'd love to hear</p>
+      <h1>How Your Celebration Felt</h1>
+      <div class="divider"></div>
+      <p class="text-muted" style="max-width: 520px; margin: 16px auto 0;">
+        A few quiet minutes with your honest words helps us make the next celebration even more magical.
+      </p>
+    </div>
+  </section>
+
+  <!-- Feedback Form -->
+  <section class="section section--cream">
+    <div class="container">
+      <h2 class="sr-only">Share Your Feedback</h2>
+      <div class="form-container reveal">
+        <form action="https://formsubmit.co/ajax/feedback@auranscape.co.uk" method="POST" class="feedback-form" id="feedback-form" novalidate>
+          <input type="hidden" name="_subject" value="New feedback — Aura & Scape" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fb-name">Your Name <span class="req">*</span></label>
+              <input type="text" id="fb-name" name="name" placeholder="Who are we celebrating with?" required />
+              <p class="field-error" data-error-for="fb-name" hidden></p>
+            </div>
+            <div class="form-group">
+              <label for="fb-event-type">Event Type <span class="req">*</span></label>
+              <select id="fb-event-type" name="event-type" required>
+                <option value="" disabled selected>Select your event</option>
+                <option value="wedding">Wedding</option>
+                <option value="private">Private Celebration</option>
+                <option value="corporate">Corporate</option>
+                <option value="other">Other</option>
+              </select>
+              <p class="field-error" data-error-for="fb-event-type" hidden></p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fb-date">Event Date <span class="req">*</span></label>
+              <input type="date" id="fb-date" name="event-date" required />
+              <p class="field-error" data-error-for="fb-date" hidden></p>
+            </div>
+            <div class="form-group">
+              <label for="fb-venue">Venue <span class="opt">optional</span></label>
+              <input type="text" id="fb-venue" name="venue" placeholder="Where did it happen?" />
+            </div>
+          </div>
+
+          <fieldset class="form-group rating-group">
+            <legend>Overall, how would you rate your celebration? <span class="req">*</span></legend>
+            <div class="rating-stars" role="radiogroup" aria-label="Overall rating">
+              <label class="star-option">
+                <input type="radio" name="rating" value="1" />
+                <span class="sr-only">1 of 5 — Still working on it</span>
+                <span class="star-label">1</span>
+              </label>
+              <label class="star-option">
+                <input type="radio" name="rating" value="2" />
+                <span class="sr-only">2 of 5 — Could be better</span>
+                <span class="star-label">2</span>
+              </label>
+              <label class="star-option">
+                <input type="radio" name="rating" value="3" />
+                <span class="sr-only">3 of 5 — Good</span>
+                <span class="star-label">3</span>
+              </label>
+              <label class="star-option">
+                <input type="radio" name="rating" value="4" />
+                <span class="sr-only">4 of 5 — Very good</span>
+                <span class="star-label">4</span>
+              </label>
+              <label class="star-option">
+                <input type="radio" name="rating" value="5" />
+                <span class="sr-only">5 of 5 — Truly magical</span>
+                <span class="star-label">5</span>
+              </label>
+            </div>
+            <p class="rating-word" id="rating-word" aria-live="polite"></p>
+            <p class="field-error" data-error-for="rating" hidden></p>
+          </fieldset>
+
+          <div class="form-group">
+            <label for="fb-memorable">What was most memorable? <span class="req">*</span></label>
+            <textarea id="fb-memorable" name="memorable" placeholder="The moment, the detail, the feeling..."></textarea>
+            <p class="field-error" data-error-for="fb-memorable" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label for="fb-better">What could be even better? <span class="opt">optional</span></label>
+            <textarea id="fb-better" name="could-be-better" placeholder="Honestly — no detail is too small."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="fb-contact">Email or phone <span class="opt">only if you'd like us to reach out</span></label>
+            <input type="text" id="fb-contact" name="contact" placeholder="optional" />
+          </div>
+
+          <button type="submit" class="submit-btn">Share Your Feedback</button>
+          <p class="form-error-msg" id="form-error" hidden></p>
+          <p class="confidential-note">Your words are read only by Antima &amp; Shilpa — they're never published or shared.</p>
+        </form>
+
+        <div class="form-success" id="form-success" hidden>
+          <h3>Thank you — it means a great deal to us.</h3>
+          <p class="text-muted">Your feedback is on its way to Antima &amp; Shilpa. Where memories become magic starts with what you just told us.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</MainLayout>
+
+<style>
+  .page-hero {
+    padding: 120px 48px 60px;
+    background: var(--bg-primary);
+  }
+
+  @media (max-width: 768px) {
+    .page-hero { padding: 100px 20px 40px; }
+  }
+
+  .hero-script {
+    font-family: var(--font-script);
+    font-size: 30px;
+    color: var(--accent-warm-gold);
+    margin-bottom: 4px;
+  }
+
+  @media (max-width: 768px) {
+    .hero-script { font-size: 24px; }
+  }
+
+  .form-container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px;
+    background: var(--bg-secondary);
+    border-radius: 16px;
+    border: 1px solid var(--border-light);
+  }
+
+  @media (max-width: 768px) {
+    .form-container { padding: 32px 20px; }
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  .submit-btn {
+    width: 100%;
+    height: 52px;
+    background: var(--text-main);
+    color: var(--bg-primary);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 8px;
+  }
+
+  .submit-btn:hover {
+    background: var(--accent-gold);
+    transform: translateY(-2px);
+  }
+
+  .req {
+    color: var(--accent-gold);
+    font-weight: 600;
+  }
+
+  .opt {
+    color: var(--text-muted);
+    font-size: 12px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .field-error {
+    color: #A3453F;
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: 1px;
+  }
+
+  .form-group input[aria-invalid="true"],
+  .form-group select[aria-invalid="true"] {
+    border-color: #A3453F;
+  }
+
+  .form-error-msg {
+    margin-top: 16px;
+    color: #A3453F;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .form-success {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px;
+    text-align: center;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-gold, var(--border-light));
+    border-radius: 16px;
+  }
+
+  .form-success h3 {
+    font-size: 26px;
+    margin-bottom: 12px;
+  }
+
+  .form-success p { margin-bottom: 0; }
+
+  .confidential-note {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* Star rating */
+  .rating-group {
+    border: none;
+    margin-bottom: 20px;
+  }
+
+  .rating-group legend {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-main);
+    margin-bottom: 8px;
+  }
+
+  .rating-stars {
+    display: inline-flex;
+    gap: 8px;
+  }
+
+  .star-option {
+    position: relative;
+    cursor: pointer;
+    display: inline-block;
+  }
+
+  .star-option input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .star-label {
+    display: inline-block;
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    text-align: center;
+    border-radius: 50%;
+    border: 1px solid var(--accent-rose);
+    background: var(--bg-primary);
+    font-family: var(--font-heading);
+    font-size: 18px;
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+  }
+
+  .star-option:hover .star-label {
+    border-color: var(--accent-gold);
+    transform: translateY(-2px);
+  }
+
+  .star-option input:focus-visible + .star-label {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: 2px;
+  }
+
+  .star-option input:checked ~ .star-label,
+  .star-option:has(input:checked) .star-label {
+    background: var(--accent-gold);
+    border-color: var(--accent-gold);
+    color: var(--text-main);
+    font-weight: 600;
+  }
+
+  .rating-word {
+    margin-top: 8px;
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--accent-warm-gold);
+    min-height: 20px;
+  }
+</style>
+
+<script>
+  const form = document.getElementById('feedback-form');
+  const success = document.getElementById('form-success');
+  const words = { '1': 'Still working on it', '2': 'Could be better', '3': 'Good', '4': 'Very good', '5': 'Truly magical' };
+  const ratingWord = document.getElementById('rating-word');
+  if (form) {
+    form.addEventListener('change', () => {
+      const checked = form.querySelector('input[name="rating"]:checked');
+      ratingWord.textContent = checked ? words[checked.value] : '';
+    });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let valid = true;
+      let firstBad = null;
+      const checks = [
+        { field: 'fb-name', msg: 'Please tell us your name.', test: (v) => v.trim() !== '' },
+        { field: 'fb-event-type', msg: 'Please choose your event type.', test: (v) => v !== '' },
+        { field: 'fb-date', msg: 'Please pick the event date.', test: (v) => v !== '' },
+        { field: 'fb-memorable', msg: 'Tell us what was most memorable — even a line is enough.', test: (v) => v.trim() !== '' },
+      ];
+      for (const { field, msg, test } of checks) {
+        const el = form.elements[field];
+        const errEl = form.querySelector(`[data-error-for="${field}"]`);
+        const bad = !test(el.value);
+        el.setAttribute('aria-invalid', bad ? 'true' : 'false');
+        if (errEl) { errEl.textContent = msg; errEl.hidden = !bad; }
+        if (bad && !firstBad) firstBad = el;
+        if (bad) valid = false;
+      }
+      const rating = form.querySelector('input[name="rating"]:checked');
+      const ratingErr = form.querySelector('[data-error-for="rating"]');
+      if (!rating) {
+        valid = false;
+        if (!firstBad) firstBad = form.querySelector('input[name="rating"]');
+      }
+      if (ratingErr) {
+        ratingErr.textContent = 'Please choose a rating.';
+        ratingErr.hidden = Boolean(rating);
+      }
+      if (!valid) {
+        firstBad.focus();
+        return;
+      }
+      const errEl = document.getElementById('form-error');
+      errEl.hidden = true;
+      const btn = form.querySelector('button[type=submit]');
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        if (!res.ok) throw new Error('request failed');
+        form.hidden = true;
+        success.hidden = false;
+        success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch {
+        btn.disabled = false;
+        btn.textContent = 'Share Your Feedback';
+        errEl.textContent = 'Sorry — your feedback could not be sent. Please try again in a moment.';
+        errEl.hidden = false;
+        errEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, { passive: false });
+  }
+</script>

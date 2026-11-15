@@ -1,50 +1,58 @@
 # Aura & Scape — Remaining Work
 
-**Status:** Site built, deployed (bugaboxes.local:8080), QA-complete (Lighthouse 98/96/100/100 on prod build).
+**Status:** Site built, deployed (GitHub Pages, live at https://events.auranscape.co.uk),
+QA-complete (Lighthouse 98/96/100/100 on prod build). Internal admin tools added
+2026-11-15: confidential feedback form, invoice template, inventory workbook (see `tools/`).
 
 ---
 
 ## ✅ Done
 
 - [x] Full site built (Astro + Tailwind)
-- [x] All 5 pages: Home, About, Gallery, Contact, Privacy
+- [x] All pages: Home, About, Services, Portfolio, Contact, Privacy
 - [x] SEO: meta tags, structured data, sitemap, robots.txt
 - [x] Cookie consent + Privacy policy
 - [x] Responsive layout with mobile nav
 - [x] Gallery with filters + lightbox
-- [x] Contact form (Formspree-ready)
+- [x] Contact form (FormSubmit, live)
 - [x] Testimonials section
 - [x] Journey timeline on About
-- [x] Docker deployment on bugaboxes.local:8080
+- [x] GitHub Pages deployment (auto-deploy on push to main via `.github/workflows/deploy.yml`)
 - [x] MAINTAINERS.md for non-technical team
-
----
+- [x] Confidential client feedback form (`/feedback/`, FormSubmit → feedback@) — 2026-11-15
+- [x] Invoice template (`tools/invoice.html`, offline, print→PDF) — 2026-11-15
+- [x] Inventory workbook (`tools/inventory.xlsx`, shared spreadsheet) — 2026-11-15
 
 ## User Tasks (need Antima/Shilpa)
 
 | Task | Where | Time |
 |------|-------|------|
 | Replace placeholder photos with real event photos | `public/assets/gallery/` (16 on-theme CC placeholders, credits in IMG_CREDITS.md) + `public/assets/hero/` | 30 min |
-| Sign up at formspree.io, paste form ID | `src/pages/contact.astro` (search `YOUR_FORM_ID`) | 5 min |
+| Create `feedback@auranscape.co.uk` mailbox (Cloudflare → Email → Email addresses → forward to your inbox, same as hello@) — one-time | Cloudflare dashboard | 2 min |
+| Activate FormSubmit for feedback: the first submission sends an activation email to feedback@ — click "Activate" once | happens automatically on first client submission | 1 min |
+| (Optional) Enable a FormSubmit access code on the feedback form so clients need a shared code to open it | formsubmit.co settings for feedback@ | 2 min |
+| Fill in bank details once in the invoice template (Payment block) | `tools/invoice.html` | 2 min |
+| Upload `tools/inventory.xlsx` to Google Drive/OneDrive and share with both admins | — | 5 min |
 | Add real phone number | `src/components/Footer.astro` + `src/pages/contact.astro` | 2 min |
 | [x] Add real email if not using hello@aurascape.in | `auranscape@gmail.com` (done 2026-10-22) | — |
 
-After changes: rebuild + redeploy:
-```bash
-cd ~/github/aurascape && npm run build
-scp -r dist/* smanna@bugaboxes.local:~/github/aurascape/
-# Container auto-serves new files (mounted volume)
-```
+After changes: **commit + push to `main`** — GitHub Actions builds and deploys to
+GitHub Pages automatically (see Deployment Info below).
 
----
+## Internal admin tools (2026-11-15 — not on the public site)
 
-## Dev Tasks
+Full instructions: `tools/README.md`.
 
-| Priority | Task | Notes |
-|----------|------|-------|
-| MED | Cross-browser QA | Safari + Firefox visual check (only headless Chrome verified so far) |
-| LOW | Map embed on contact | Google Maps iframe |
-| LOW | Replace placeholder testimonials | After first real clients |
+| Tool | File | Notes |
+|------|------|-------|
+| Feedback form | `src/pages/feedback.astro` → live at `events.auranscape.co.uk/feedback/` | Confidential: no nav link, excluded from sitemap. Submissions go to `feedback@auranscape.co.uk` via FormSubmit — nothing is stored or displayed on the site. Share the URL (or access code) with clients after each event |
+| Invoice | `tools/invoice.html` | Offline single-file tool: open in a browser, fill in, auto-calc (GBP + VAT), **Print / Save as PDF**. Auto-saves in-browser, auto-numbers AS-YYYY-NNN |
+| Inventory | `tools/inventory.xlsx` (rebuilt by `tools/build_inventory.py`) | Sheets: Start Here, Summary (self-calculating), Items, Event Log. Dropdowns for category/condition/status, one example row each. Share the file on Drive |
+
+QA (2026-11-15): /feedback/ clean at 1440/768/390/320 — no overflow, no console
+errors, validation + rating word verified. Invoice math verified (2 × £1,250 +
+20% VAT = £3,000), empty rows and placeholder text hidden in print. Inventory:
+1027 formulas, 0 recalc errors.
 
 ### QA results (2025-09-27, 6 pages × 320/390/768/1440)
 - No horizontal overflow anywhere, no console errors, no 404s
@@ -53,43 +61,40 @@ scp -r dist/* smanna@bugaboxes.local:~/github/aurascape/
 - Fixed in this pass: dead gallery filter → working, missing lightbox → added (accessible),
   hero button wrap at 320px, no-JS reveal fallback, lightbox z-index under sticky header
 
----
+## Dev Tasks
+
+| Priority | Task | Notes |
+|----------|------|-------|
+| MED | Cross-browser QA | Safari + Firefox visual check (only headless Chrome verified so far) |
+| LOW | Map embed on contact | Google Maps iframe |
+| LOW | Replace placeholder testimonials | After first real clients |
+| LOW | Clean up dead aurascape-site container + stray `~/github/aurascape/nginx.conf/` dir on bugaboxes | Optional; they serve nothing |
 
 ## Deployment Info
 
-```
-Server:     bugaboxes.local
-Path:       ~/github/aurascape/
-Method:     Docker (nginx:alpine)
-Container:  aurascape-site
-Port:       8080 → 80
-Config:     ~/github/aurascape/nginx.conf
-Auto-restart: yes
-URL:        https://events.auranscape.co.uk
+```text
+Live URL:    https://events.auranscape.co.uk
+Hosting:     GitHub Pages (custom domain, proxied via Cloudflare)
+Deploy:      commit + push to main → GitHub Actions (.github/workflows/deploy.yml)
+              builds Astro (npm ci && npm run build) and publishes dist/
+Check:       gh api repos/theSnehaThing/aurascape/pages → status "built"
+Local prev:  npm run build → dist/   npm run dev → http://localhost:4321
 ```
 
-### To stop/restart:
-```bash
-ssh smanna@bugaboxes.local "docker restart aurascape-site"
-ssh smanna@bugaboxes.local "docker stop aurascape-site && docker rm aurascape-site"
-```
-
-### To change port (e.g., to 80):
-```bash
-ssh smanna@bugaboxes.local "docker stop aurascape-site && docker rm aurascape-site"
-ssh smanna@bugaboxes.local "docker run -d --name aurascape-site --restart unless-stopped -p 80:80 -v ~/github/aurascape:/usr/share/nginx/html:ro -v ~/github/aurascape/nginx.conf:/etc/nginx/conf.d/default.conf:ro nginx:alpine"
-```
-
----
+> NOTE (2026-11-15): the old Docker/nginx deployment on bugaboxes is
+> **decommissioned** — the `aurascape-site` container has been down since
+> ~2026-10-04 and the live site has been served from GitHub Pages since then.
+> **Don't scp to bugaboxes for deploys.**
 
 ## Quick Reference
 
-```
+```text
 Project:    ~/github/aurascape
 Remote:     git@github.com:theSnehaThing/aurascape.git
 Build:      npm run build → dist/
-Deploy:     scp -r dist/* smanna@bugaboxes.local:~/github/aurascape/
+Deploy:     git push to main (GitHub Actions → GitHub Pages, automatic)
 Preview:    npm run dev → http://localhost:4321
 Live:       https://events.auranscape.co.uk
 Maintainer: MAINTAINERS.md (for non-technical team)
+Tools:      tools/README.md (invoice + inventory + feedback setup)
 ```

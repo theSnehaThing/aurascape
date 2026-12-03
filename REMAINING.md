@@ -27,7 +27,7 @@ QA-complete (Lighthouse 98/96/100/100 on prod build). Internal admin tools added
 
 | Task | Where | Time |
 |------|-------|------|
-| Replace placeholder photos with real event photos | `public/assets/gallery/` (16 on-theme CC placeholders, credits in IMG_CREDITS.md) + `public/assets/hero/` | 30 min |
+| Replace remaining placeholder photos with real event photos | `public/assets/gallery/` (6 CC placeholders left: 2, 3, 4, 7, 10, 11 — credits in IMG_CREDITS.md) + `public/assets/hero/`. Real photos added: Oct 22 batch (13, 15–20, 22, 23) + Dec 3 batch (24–29) | 30 min |
 | [x] Create `feedback@auranscape.co.uk` mailbox — done 2026-11-15 (Cloudflare email routing → auranscape@gmail.com; catch-all also active) | Cloudflare dashboard | — |
 | Activate FormSubmit for feedback: the first submission sends an activation email to feedback@ (lands in auranscape@gmail.com) — click "Activate" once | happens automatically on first client submission | 1 min |
 | (Optional) Enable a FormSubmit access code on the feedback form so clients need a shared code to open it | formsubmit.co settings for feedback@ | 2 min |
